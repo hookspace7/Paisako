@@ -47,6 +47,18 @@ class Settings:
     # Session
     SESSION_COOKIE_NAME: str = "tradehook_session"
     SESSION_MAX_AGE: int = 3600 * 8  # 8 hours
+    # HTTPS frontends may call an API on another site (e.g. Vercel -> Railway).
+    SESSION_COOKIE_SECURE: bool = os.getenv(
+        "SESSION_COOKIE_SECURE", str(FRONTEND_URL.startswith("https://"))
+    ).lower() == "true"
+    SESSION_COOKIE_SAMESITE: str = os.getenv(
+        "SESSION_COOKIE_SAMESITE", "none" if SESSION_COOKIE_SECURE else "lax"
+    ).lower()
+
+    if SESSION_COOKIE_SAMESITE not in {"lax", "strict", "none"}:
+        raise ValueError("SESSION_COOKIE_SAMESITE must be lax, strict, or none")
+    if SESSION_COOKIE_SAMESITE == "none" and not SESSION_COOKIE_SECURE:
+        raise ValueError("SameSite=None requires SESSION_COOKIE_SECURE=true")
 
 
 settings = Settings()

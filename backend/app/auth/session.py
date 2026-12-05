@@ -30,8 +30,8 @@ def _set_cookie(response: Response, payload: Any) -> None:
         value=signed,
         max_age=settings.SESSION_MAX_AGE,
         httponly=True,
-        samesite="lax",
-        secure=False,  # Set True in production with HTTPS
+        samesite=settings.SESSION_COOKIE_SAMESITE,
+        secure=settings.SESSION_COOKIE_SECURE,
         path="/",
     )
 
@@ -221,6 +221,8 @@ def clear_session(response: Response, request: Optional[Request] = None) -> None
                 _SERVER_SIDE_SESSIONS.pop(session_id, None)
     response.delete_cookie(
         key=settings.SESSION_COOKIE_NAME,
-        samesite="lax",
+        samesite=settings.SESSION_COOKIE_SAMESITE,
+        secure=settings.SESSION_COOKIE_SECURE,
+        httponly=True,
         path="/",
     )

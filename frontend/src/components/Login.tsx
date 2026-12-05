@@ -37,7 +37,7 @@ export default function Login({ error }: { error?: string }) {
   const activeRole = (user?.role as AppRole | undefined) || role || "subscriber";
 
   const finish = async (selectedRole: AppRole) => {
-    await refresh({ silent: true });
+    await refresh({ silent: true, requireAuthenticated: true });
     const requested = searchParams.get("next") || location.pathname;
     navigate(safeNextPath(requested, selectedRole), { replace: true });
   };
@@ -80,7 +80,8 @@ export default function Login({ error }: { error?: string }) {
           : await loginAccount({ email, password });
       const nextRole = (result.user?.role || role || "subscriber") as AppRole;
       setRole(nextRole);
-      await refresh({ silent: true });
+      // The account exists now, even if the browser rejects the session cookie.
+      setMode("login");
       await finish(nextRole);
     } catch (err: unknown) {
       const ax = err as { response?: { data?: { detail?: string } }; message?: string };

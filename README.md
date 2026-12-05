@@ -34,6 +34,16 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+For a Vercel frontend calling a Railway API, set `FRONTEND_URL` on the API
+to the exact frontend origin (for example `https://paisako-gwsm.vercel.app`,
+without a trailing slash). HTTPS frontends default to `Secure; SameSite=None`
+session cookies so the browser can send them to the API across sites.
+Local HTTP development defaults to `SameSite=Lax` without `Secure`.
+Override these with `SESSION_COOKIE_SECURE=true|false` and
+`SESSION_COOKIE_SAMESITE=none|lax|strict` if needed; `none` requires `Secure`.
+Browsers that block third-party cookies require a same-site API/proxy setup.
+Redeploy the backend after changing these settings.
+
 ### 2. Kite Developer Console
 
 1. Create app at [developers.kite.trade](https://developers.kite.trade)
