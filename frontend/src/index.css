@@ -1,0 +1,174 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: Outfit;
+  src: url('/brand/outfit-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --brand-emerald: #008F5D;
+  --brand-lime: #B9F54A;
+  --brand-charcoal: #101C17;
+  --brand-gold: #E4BE57;
+  --brand-off-white: #F5F8F5;
+  --brand-action: #00734B;
+  --font-sans: Outfit, 'Avenir Next', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: var(--brand-off-white);
+  --bg-elevated: #FFFFFF;
+  --text: var(--brand-charcoal);
+  --text-muted: #64748b;
+  --accent: var(--brand-action);
+  --accent-dim: rgba(20, 96, 68, 0.1);
+  --accent-glow: rgba(20, 96, 68, 0.2);
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --surface: #FFFFFF;
+  --surface-border: #e2e8f0;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+body {
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--text);
+}
+
+.landing-page {
+  font-family: var(--font-sans);
+}
+
+.animate-rise,
+.animate-rise-delay {
+  animation: landing-rise 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-rise-delay {
+  animation-delay: 140ms;
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-rise-delay {
+    animation: none;
+  }
+}
+
+/* Light SaaS buttons */
+.btn {
+  @apply inline-flex items-center justify-center font-medium transition-all duration-200 rounded-xl;
+}
+
+.btn-primary {
+  @apply px-5 py-2.5 rounded-xl font-semibold;
+  background: var(--brand-action);
+  color: white;
+  box-shadow: 0 1px 3px rgba(20, 96, 68, 0.3);
+}
+
+.btn-primary:hover {
+  background: #0b4732;
+  box-shadow: 0 4px 12px rgba(20, 96, 68, 0.35);
+}
+
+.btn-secondary {
+  @apply px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700;
+}
+
+.btn-secondary:hover {
+  @apply bg-slate-50 border-slate-300;
+}
+
+.btn-success {
+  @apply px-5 py-2.5 rounded-xl font-medium bg-emerald-50 border border-emerald-200 text-emerald-700;
+}
+
+.btn-success:hover {
+  @apply bg-emerald-100 border-emerald-300;
+}
+
+.btn-danger {
+  @apply px-5 py-2.5 rounded-xl font-medium bg-red-50 border border-red-200 text-red-600;
+}
+
+.btn-danger:hover {
+  @apply bg-red-100 border-red-300;
+}
+
+/* Cards - light theme */
+.card {
+  @apply rounded-2xl border bg-white;
+  border-color: var(--surface-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card-hover {
+  @apply transition-all duration-200;
+}
+
+.card-hover:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Inputs */
+.input-futuristic {
+  @apply w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-800 placeholder-slate-400;
+}
+
+.input-futuristic:focus {
+  @apply outline-none border-blue-400 ring-2 ring-blue-400/20;
+}
+
+/* Index card selected state */
+.index-card-selected {
+  border-color: #3b82f6;
+  background: linear-gradient(135deg, rgba(20, 96, 68, 0.08) 0%, #ffffff 100%);
+  box-shadow: 0 0 0 2px rgba(20, 96, 68, 0.2);
+}
+
+/* Algo: triggered signal banner */
+@keyframes signal-blink {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    opacity: 0.94;
+    box-shadow: 0 0 24px 6px rgba(245, 158, 11, 0.28);
+  }
+}
+
+.animate-signal-blink {
+  animation: signal-blink 1.15s ease-in-out infinite;
+}
+
+
+.paisako-app-wordmark { display: block; width: 126px; height: auto; }
+@media (max-width: 639px) {
+  .paisako-app-wordmark { width: 100px; }
+}

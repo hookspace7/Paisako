@@ -1,0 +1,21 @@
+# Host 5434 avoids clashing with local Postgres on 5432/5433.
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tradehook
+      POSTGRES_PASSWORD: tradehook
+      POSTGRES_DB: tradehook
+    ports:
+      - "5434:5432"
+    volumes:
+      - tradehook_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tradehook -d tradehook"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tradehook_pg:

@@ -1,0 +1,1 @@
+"""Kite (Zerodha) broker adapter."""

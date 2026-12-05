@@ -1,0 +1,39 @@
+# Local environment and secrets (keep example configuration)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python dependencies and generated files
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# JavaScript dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+/frontend/vite.config.js
+/frontend/vite.config.d.ts
+
+# Backend runtime data and caches
+/backend/data/
+/backend/cache/
+
+# Logs and local editor/OS files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+*~
