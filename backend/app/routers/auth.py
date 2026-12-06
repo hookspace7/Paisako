@@ -26,6 +26,9 @@ class AccountAuthRequest(BaseModel):
     password: str
     full_name: Optional[str] = None
     role: Optional[str] = "subscriber"
+    mobile_number: Optional[str] = None
+    country: Optional[str] = None
+    trading_experience: Optional[str] = None
 
 
 class DeltaLoginRequest(BaseModel):
@@ -43,31 +46,52 @@ async def signup(body: AccountAuthRequest, response: Response):
             password=body.password,
             full_name=body.full_name or "",
             role=normalize_role(body.role),
+            mobile_number=body.mobile_number,
+            country=body.country,
+            trading_experience=body.trading_experience,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Could not create account: {exc}") from exc
-    broker = attach_user_session(
-        response,
-        user_id=user["user_id"],
-        role=user["role"],
-        user_name=user["user_name"],
-    )
-    if broker:
-        user["broker"] = broker
-        user["broker_linked"] = True
-    return {"authenticated": True, "user": user}
+    return {
+        "authenticated": False,
+        "approval_status": user["approval_status"],
+        "user": {"email": user["email"], "user_name": user["user_name"], "role": user["role"]},
+    }
+
+
+def ensure_approved(user: dict) -> None:
+    status = user.get("approval_status")
+    if status == "PENDING":
+        raise HTTPException(
+            status_code=403,
+            detail="Your account is waiting for approval. You can sign in once an admin approves it.",
+            headers={"X-Error-Code": "ACCOUNT_PENDING"},
+        )
+    if status != "APPROVED":
+        raise HTTPException(
+            status_code=403,
+            detail="Your account request was not approved. Contact support if you think this is a mistake.",
+            headers={"X-Error-Code": "ACCOUNT_REJECTED"},
+        )
 
 
 @router.post("/login")
-async def password_login(body: AccountAuthRequest, response: Response):
+async def password_login(body: AccountAuthRequest, request: Request, response: Response):
+    from app.routers.admin import sign_in_admin
+    from app.services.admin_service import is_admin_username
+
+    if is_admin_username(body.email):
+        admin = sign_in_admin(request, response, body.email, body.password)
+        return {"authenticated": False, "admin": admin, "redirect": "/admin"}
     try:
         user = authenticate_user(email=body.email, password=body.password)
     except ValueError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except Exception as extra:
         raise HTTPException(status_code=500, detail=f"Could not log in: {extra}") from extra
+    ensure_approved(user)
     broker = attach_user_session(
         response,
         user_id=user["user_id"],
@@ -175,6 +199,33 @@ async def auth_callback(
     )
 
 
+_server_ips_cache: dict[str, object] = {"at": 0.0, "ips": []}
+
+
+@router.get("/delta/server-ips")
+def delta_server_ips():
+    """Public IPs Delta will see for this server, for the user's API key whitelist."""
+    import time
+
+    import requests
+
+    configured = [ip.strip() for ip in settings.DELTA_WHITELIST_IPS.split(",") if ip.strip()]
+    if configured:
+        return {"ips": configured, "source": "configured"}
+    if time.time() - float(_server_ips_cache["at"]) < 600 and _server_ips_cache["ips"]:
+        return {"ips": _server_ips_cache["ips"], "source": "detected"}
+    ips: list[str] = []
+    for url in ("https://api.ipify.org", "https://api6.ipify.org"):
+        try:
+            value = requests.get(url, timeout=3).text.strip()
+            if value and value not in ips and len(value) <= 45:
+                ips.append(value)
+        except requests.RequestException:
+            continue
+    _server_ips_cache.update(at=time.time(), ips=ips)
+    return {"ips": ips, "source": "detected"}
+
+
 @router.post("/delta-login")
 async def delta_login(body: DeltaLoginRequest, request: Request, response: Response):
     """Link a Delta Exchange API key to the signed-in app user."""
@@ -183,6 +234,7 @@ async def delta_login(body: DeltaLoginRequest, request: Request, response: Respo
     current = get_session_payload(request) or {}
     if not current.get("app_user_id"):
         raise HTTPException(status_code=401, detail="Log in to Tradehook first, then connect Delta.")
+    ensure_approved(get_user_by_id(str(current["app_user_id"])) or {})
     api_key = (body.api_key or "").strip()
     api_secret = (body.api_secret or "").strip()
     if not api_key or not api_secret:
@@ -261,7 +313,7 @@ async def auth_status(request: Request):
         app_user_id = payload.get("app_user_id")
         if app_user_id:
             user = get_user_by_id(str(app_user_id))
-            if not user:
+            if not user or user.get("approval_status") != "APPROVED":
                 return {"authenticated": False}
             user["broker"] = payload.get("broker") or user.get("broker")
             user["broker_linked"] = bool(user.get("broker") or user.get("broker_linked") or payload.get("broker"))

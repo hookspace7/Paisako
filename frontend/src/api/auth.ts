@@ -10,7 +10,17 @@ export interface AuthStatus {
     role?: "host" | "subscriber";
     broker_linked?: boolean;
     trading_mode?: "AUTOMATED" | "MANUAL" | "COPY";
+    onboarding_complete?: boolean;
+    approval_status?: ApprovalStatus;
   };
+}
+
+export type ApprovalStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface SignupResult {
+  authenticated: false;
+  approval_status: ApprovalStatus;
+  user: { email: string; user_name: string; role: "host" | "subscriber" };
 }
 
 export interface AuthConfig {
@@ -80,12 +90,19 @@ export const signupAccount = async (body: {
   password: string;
   full_name: string;
   role: "host" | "subscriber";
+  mobile_number?: string;
+  country?: string;
+  trading_experience?: "BEGINNER" | "INTERMEDIATE" | "EXPERIENCED";
 }) => {
-  const res = await apiClient.post<AuthStatus>("/api/auth/signup", body);
+  const res = await apiClient.post<SignupResult>("/api/auth/signup", body);
   return res.data;
 };
 
 export const loginAccount = async (body: { email: string; password: string }) => {
-  const res = await apiClient.post<AuthStatus>("/api/auth/login", body);
+  const res = await apiClient.post<AuthStatus & { redirect?: string }>("/api/auth/login", body);
   return res.data;
+};
+
+export const completeOnboarding = async () => {
+  await apiClient.post("/api/account/onboarding/complete");
 };

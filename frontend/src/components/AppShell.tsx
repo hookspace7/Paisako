@@ -3,7 +3,9 @@ import { useEffect, useRef } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { isPublicAppPath } from "../journey";
 import Layout from "./Layout";
+import { BrandMark } from "./BrandLogo";
 import Login from "./Login";
+import BrokerOnboarding from "./BrokerOnboarding";
 import { FollowerDeskProvider } from "../hooks/useFollowerDesk";
 
 export default function AppShell() {
@@ -39,14 +41,18 @@ export default function AppShell() {
 
   if (loading && !publicRoute) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F5F8F5] p-6 text-[#102033]">
-        <div className="rounded-3xl border border-slate-200 bg-white px-8 py-6 text-center shadow-sm">
-          <img className="mx-auto mb-4 h-10 w-10" src="/brand/paisako-mark.png" alt="" width="128" height="128" />
+      <div className="flex min-h-[100dvh] items-center justify-center p-6 font-ui text-ink">
+        <div className="rounded-card border border-white bg-card px-10 py-8 text-center shadow-card ring-1 ring-line/50">
+          <BrandMark size={44} className="mx-auto mb-4 animate-pulse" />
           <p className="font-semibold">Opening PaisaKo</p>
-          <p className="mt-2 text-sm text-slate-500">Checking your session and loading the desk.</p>
+          <p className="mt-1.5 text-sm text-ink-muted">Checking your session and loading your desk.</p>
         </div>
       </div>
     );
+  }
+
+  if (isAuthenticated && user?.onboarding_complete === false && !user.broker_linked) {
+    return <BrokerOnboarding />;
   }
 
   const copyPath = ["/my-hosts", "/paper-copy"].includes(location.pathname);

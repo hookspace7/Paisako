@@ -2,35 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: Outfit;
-  src: url('/brand/outfit-latin.woff2') format('woff2');
-  font-weight: 400 800;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
-  --brand-emerald: #008F5D;
-  --brand-lime: #B9F54A;
-  --brand-charcoal: #101C17;
-  --brand-gold: #E4BE57;
-  --brand-off-white: #F5F8F5;
-  --brand-action: #00734B;
-  --font-sans: Outfit, 'Avenir Next', system-ui, -apple-system, sans-serif;
+  --brand-emerald: #16A34A;
+  --brand-lime: #7CC4FF;
+  --brand-charcoal: #111A2E;
+  --brand-gold: #E9A93A;
+  --brand-off-white: #F4F7FB;
+  --brand-action: #2F7BF5;
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --bg: var(--brand-off-white);
   --bg-elevated: #FFFFFF;
-  --text: var(--brand-charcoal);
-  --text-muted: #64748b;
+  --text: #1B2540;
+  --text-muted: #66728C;
   --accent: var(--brand-action);
-  --accent-dim: rgba(20, 96, 68, 0.1);
-  --accent-glow: rgba(20, 96, 68, 0.2);
-  --success: #10b981;
-  --danger: #ef4444;
-  --warning: #f59e0b;
+  --accent-dim: rgba(47, 123, 245, 0.1);
+  --accent-glow: rgba(47, 123, 245, 0.2);
+  --success: #16A34A;
+  --danger: #E5484D;
+  --warning: #C2780A;
   --surface: #FFFFFF;
-  --surface-border: #e2e8f0;
+  --surface-border: #E7ECF3;
   --radius: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
@@ -41,8 +33,11 @@
 
 body {
   background: var(--bg);
+  @apply bg-app bg-fixed;
   min-height: 100vh;
   color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .landing-page {
@@ -86,12 +81,11 @@ body {
   @apply px-5 py-2.5 rounded-xl font-semibold;
   background: var(--brand-action);
   color: white;
-  box-shadow: 0 1px 3px rgba(20, 96, 68, 0.3);
+  box-shadow: 0 8px 18px -8px rgba(47, 123, 245, 0.65);
 }
 
 .btn-primary:hover {
-  background: #0b4732;
-  box-shadow: 0 4px 12px rgba(20, 96, 68, 0.35);
+  background: #1C62D8;
 }
 
 .btn-secondary {
@@ -120,9 +114,13 @@ body {
 
 /* Cards - light theme */
 .card {
-  @apply rounded-2xl border bg-white;
-  border-color: var(--surface-border);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  @apply rounded-card border border-white bg-card shadow-card ring-1 ring-line/50;
+}
+
+/* Legacy page cards share the kit's surface until those pages move to ui/Panel. `main` raises specificity above page CSS chunks loaded later. */
+main :is(.host-panel, .host-metric, .host-checklist, .account-panel, .account-tabs, .performance-panel, .performance-metric, .performance-source, .performance-insight-strip article, .subscriber-trade-totals article),
+main .rounded-2xl.border.bg-white {
+  @apply rounded-card border-white bg-card shadow-card ring-1 ring-line/50;
 }
 
 .card-hover {
@@ -140,14 +138,14 @@ body {
 }
 
 .input-futuristic:focus {
-  @apply outline-none border-blue-400 ring-2 ring-blue-400/20;
+  @apply outline-none border-brand ring-2 ring-brand/20;
 }
 
 /* Index card selected state */
 .index-card-selected {
-  border-color: #3b82f6;
-  background: linear-gradient(135deg, rgba(20, 96, 68, 0.08) 0%, #ffffff 100%);
-  box-shadow: 0 0 0 2px rgba(20, 96, 68, 0.2);
+  border-color: #2F7BF5;
+  background: linear-gradient(135deg, rgba(47, 123, 245, 0.08) 0%, #ffffff 100%);
+  box-shadow: 0 0 0 2px rgba(47, 123, 245, 0.2);
 }
 
 /* Algo: triggered signal banner */

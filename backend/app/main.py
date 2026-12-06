@@ -15,7 +15,8 @@ from app.routers import auth, market, orders, ai, account, signals, strategy_int
 from app.services.fno_rules import seed_default_specs
 from app.services.social_trading_service import seed_social_trading_data
 from app.websocket.price_stream import router as ws_router
-from app.routers import follower
+from app.routers import admin, follower
+from app.services.admin_service import seed_admin
 from app.errors import error_body, request_id
 
 logger = logging.getLogger(__name__)
@@ -87,6 +88,7 @@ def startup_init_db():
     init_db()
     seed_default_specs()
     seed_social_trading_data()
+    seed_admin()
     logger.info("Database initialized")
 
 
@@ -144,6 +146,7 @@ app.include_router(
 )
 app.include_router(social.router, prefix="/api/social", tags=["social-trading"])
 app.include_router(follower.router, prefix="/api/follower", tags=["follower-copy"])
+app.include_router(admin.router, prefix="/api/admin", tags=["admin"])
 app.include_router(ws_router, tags=["websocket"])
 
 

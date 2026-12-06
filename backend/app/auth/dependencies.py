@@ -13,6 +13,8 @@ def get_current_user(request: Request) -> dict:
     user = get_user_by_id(str(payload["app_user_id"]))
     if not user:
         raise HTTPException(status_code=401, detail="Please sign up or log in first.")
+    if user.get("approval_status") != "APPROVED":
+        raise HTTPException(status_code=403, detail="Your account is not approved yet.")
     return {
         **payload,
         **user,

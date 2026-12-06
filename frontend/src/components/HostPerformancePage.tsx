@@ -40,7 +40,7 @@ function PerformanceChart({ data, mode }: { data: HostPerformanceOverview['chart
       grid: { vertLines: { color: '#eef2f7' }, horzLines: { color: '#eef2f7' } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, rightOffset: 1 },
-      crosshair: { vertLine: { color: '#8aaaf0', labelBackgroundColor: '#145cff' }, horzLine: { color: '#8aaaf0', labelBackgroundColor: '#145cff' } },
+      crosshair: { vertLine: { color: '#8aaaf0', labelBackgroundColor: '#2F7BF5' }, horzLine: { color: '#8aaaf0', labelBackgroundColor: '#2F7BF5' } },
     })
     if (mode === 'daily') {
       chart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: true }).setData(points.map(point => ({
@@ -51,7 +51,7 @@ function PerformanceChart({ data, mode }: { data: HostPerformanceOverview['chart
     } else {
       const negative = mode === 'drawdown'
       const series = chart.addAreaSeries({
-        lineColor: negative ? '#e5485d' : '#145cff',
+        lineColor: negative ? '#e5485d' : '#2F7BF5',
         topColor: negative ? 'rgba(229,72,93,.05)' : 'rgba(20,92,255,.24)',
         bottomColor: negative ? 'rgba(229,72,93,.22)' : 'rgba(20,92,255,.02)',
         lineWidth: 2,
@@ -131,7 +131,7 @@ export default function HostPerformancePage() {
   const summary = data?.summary
   const totalBreakdown = data?.breakdown.reduce((sum, item) => sum + Math.abs(item.pnl), 0) || 0
   let breakdownAngle = 0
-  const breakdownColors = ['#f5a524', '#2165ff', '#7b61e8', '#08a979', '#ef5265', '#94a3b8']
+  const breakdownColors = ['#f5a524', '#2F7BF5', '#7b61e8', '#08a979', '#ef5265', '#94a3b8']
   const breakdown = (data?.breakdown || []).slice(0, 6)
   const donut = breakdown.map((item, index) => {
     const start = breakdownAngle

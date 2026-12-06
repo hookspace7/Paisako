@@ -77,7 +77,7 @@ function ActivityChart({
     })
     chart
       .addAreaSeries({
-        lineColor: '#145cff',
+        lineColor: '#2F7BF5',
         topColor: '#145cff30',
         bottomColor: '#145cff02',
         lineWidth: 2,
@@ -133,7 +133,7 @@ export default function SubscriberDesk() {
     ),
   )
   const colors = [
-    '#2165ff',
+    '#2F7BF5',
     '#06b87d',
     '#8456ed',
     '#ff9b29',

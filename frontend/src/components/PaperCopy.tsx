@@ -70,7 +70,7 @@ export default function PaperCopy() {
             <label className="grid gap-2 text-sm font-medium text-slate-700">
               Host
               <select
-                className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-[#145cff]"
+                className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-[#2F7BF5]"
                 value={selected?.username || ""}
                 onChange={(event) => getTrader(event.target.value).then(setSelected).catch(() => setError("Could not load this host. Please try again."))}
               >
@@ -101,7 +101,7 @@ export default function PaperCopy() {
             <p className="text-sm text-slate-500">No fixed trial period. Test as long as you need and pause from your subscriber desk.</p>
 
             <button
-              className="w-full rounded-xl bg-[#145cff] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0f4ad1] disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="w-full rounded-xl bg-[#2F7BF5] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0f4ad1] disabled:cursor-not-allowed disabled:bg-slate-300"
               disabled={!selected || starting}
               onClick={startPaperCopy}
               type="button"
@@ -137,7 +137,7 @@ export default function PaperCopy() {
           </div>
 
           <div className="mt-5">
-            <Link className="text-sm font-semibold text-[#145cff] hover:underline" to="/discover">
+            <Link className="text-sm font-semibold text-[#2F7BF5] hover:underline" to="/discover">
               Browse more hosts
             </Link>
           </div>
@@ -165,7 +165,7 @@ function NumberField({
   return (
     <label className="grid gap-2 text-sm font-medium text-slate-700">
       {label}
-      <div className="flex h-11 items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#145cff]">
+      <div className="flex h-11 items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#2F7BF5]">
         {prefix ? <span className="text-slate-400">{prefix}</span> : null}
         <input
           className="min-w-0 flex-1 bg-transparent px-2 text-sm text-slate-900 outline-none"

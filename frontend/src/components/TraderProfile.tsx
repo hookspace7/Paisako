@@ -88,7 +88,7 @@ export default function TraderProfile() {
     return (
       <div className="rounded-3xl border border-slate-200 bg-white p-8">
         <p className="text-slate-700">{message || "Trader not found."}</p>
-        <Link className="mt-4 inline-flex rounded-xl bg-[#145cff] px-4 py-2 text-sm font-semibold text-white" to="/discover">
+        <Link className="mt-4 inline-flex rounded-xl bg-[#2F7BF5] px-4 py-2 text-sm font-semibold text-white" to="/discover">
           Back to discover
         </Link>
       </div>
@@ -141,7 +141,7 @@ export default function TraderProfile() {
             {" to "}{trader.performance.dataQuality.historyEnd ? new Date(trader.performance.dataQuality.historyEnd).toLocaleDateString() : "N/A"}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-[#102033] p-5 text-white">
+        <div className="rounded-2xl border border-slate-200 bg-[#1B2540] p-5 text-white">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">Data freshness</p>
           <p className="mt-2 text-xl font-semibold">{trader.performance.dataQuality.freshness === "FRESH" ? "Current snapshot" : trader.performance.dataQuality.freshness === "STALE" ? "Stale snapshot" : "Unavailable"}</p>
           <p className="mt-2 text-xs text-slate-300">Current means synced within {trader.performance.dataQuality.freshnessThresholdSeconds / 60} minutes.</p>
@@ -155,7 +155,7 @@ export default function TraderProfile() {
       <nav className="flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2">
         {TABS.map((tab) => (
           <button
-            className={`rounded-xl px-3 py-2 text-xs font-semibold ${activeTab === tab ? "bg-[#145cff] text-white" : "text-slate-600 hover:bg-slate-50"}`}
+            className={`rounded-xl px-3 py-2 text-xs font-semibold ${activeTab === tab ? "bg-[#2F7BF5] text-white" : "text-slate-600 hover:bg-slate-50"}`}
             key={tab}
             onClick={() => setActiveTab(tab)}
             type="button"

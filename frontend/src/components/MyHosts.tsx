@@ -53,7 +53,7 @@ export default function MyHosts() {
                 <Link className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" to={`/trader/${trader.username}`}>
                   View profile
                 </Link>
-                <Link className="rounded-xl bg-[#145cff] px-3 py-2 text-sm font-semibold text-white hover:bg-[#0f4ad1]" to={`/dashboard?configure=${encodeURIComponent(trader.userId)}#copy-settings`}>
+                <Link className="rounded-xl bg-[#2F7BF5] px-3 py-2 text-sm font-semibold text-white hover:bg-[#0f4ad1]" to={`/dashboard?configure=${encodeURIComponent(trader.userId)}#copy-settings`}>
                   Configure copying
                 </Link>
               </div>
@@ -67,7 +67,7 @@ export default function MyHosts() {
             Start in Discover. Follow a host, inspect verified performance, then paper-copy without connecting a broker.
           </p>
           <div className="mt-5 flex justify-center gap-3">
-            <Link className="inline-flex rounded-xl bg-[#145cff] px-4 py-2 text-sm font-semibold text-white" to="/discover">
+            <Link className="inline-flex rounded-xl bg-[#2F7BF5] px-4 py-2 text-sm font-semibold text-white" to="/discover">
               Discover traders
             </Link>
             <Link className="inline-flex rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700" to="/dashboard?role=subscriber">

@@ -7,15 +7,26 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ["Outfit", "sans-serif"],
+        display: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
-        sans: ["Outfit", "system-ui", "sans-serif"],
+        sans: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
+        ui: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
       },
       colors: {
+        canvas: "#F4F7FB",
+        panel: "#FFFFFF",
+        line: { DEFAULT: "#E7ECF3", strong: "#D3DBE7" },
+        ink: { DEFAULT: "#1B2540", muted: "#66728C", subtle: "#9AA4B8" },
+        brand: { DEFAULT: "#2F7BF5", strong: "#1C62D8", soft: "#EAF2FE", tint: "#DCEBFF" },
+        profit: { DEFAULT: "#16A34A", soft: "#E8F7EE" },
+        loss: { DEFAULT: "#E5484D", soft: "#FDEDED" },
+        warn: { DEFAULT: "#C2780A", soft: "#FEF5E6" },
+        paper: { DEFAULT: "#5B6B8C", soft: "#EEF1F7" },
+        live: { DEFAULT: "#D92D20", soft: "#FDECEA" },
         accent: {
-          DEFAULT: "#00734b",
-          dim: "#0b4732",
-          glow: "rgba(20, 96, 68, 0.2)",
+          DEFAULT: "#2F7BF5",
+          dim: "#1C62D8",
+          glow: "rgba(47, 123, 245, 0.2)",
         },
         surface: {
           50: "#f8fafc",
@@ -28,9 +39,24 @@ export default {
       borderRadius: {
         "2xl": "1rem",
         "3xl": "1.5rem",
+        card: "22px",
+      },
+      backgroundImage: {
+        app: "radial-gradient(1100px 520px at -5% -10%, #E1EDFF 0%, rgba(225,237,255,0) 60%), radial-gradient(900px 480px at 105% -5%, #EFE8FF 0%, rgba(239,232,255,0) 55%), radial-gradient(800px 500px at 50% 110%, #E6F6FF 0%, rgba(230,246,255,0) 60%), linear-gradient(180deg, #F6F9FD 0%, #F1F5FB 100%)",
+        card: "linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%)",
+        "tint-blue": "linear-gradient(140deg, #EEF5FF 0%, #FFFFFF 55%)",
+        "tint-violet": "linear-gradient(140deg, #F4EFFF 0%, #FFFFFF 55%)",
+        "tint-green": "linear-gradient(140deg, #ECF9F1 0%, #FFFFFF 55%)",
+        "tint-amber": "linear-gradient(140deg, #FFF6E6 0%, #FFFFFF 55%)",
+        hero: "linear-gradient(120deg, #D4E6FF 0%, #E3EEFF 45%, #EEE8FF 100%)",
       },
       boxShadow: {
         glow: "0 0 40px rgba(6, 182, 212, 0.15)",
+        panel: "0 1px 2px rgba(16, 28, 23, 0.04)",
+        pop: "0 12px 32px -12px rgba(16, 28, 23, 0.18)",
+        card: "0 1px 2px rgba(27, 37, 64, 0.04), 0 12px 32px -14px rgba(37, 62, 120, 0.16)",
+        lift: "0 2px 4px rgba(27, 37, 64, 0.05), 0 20px 40px -18px rgba(37, 62, 120, 0.28)",
+        brand: "0 8px 18px -8px rgba(47, 123, 245, 0.65)",
       },
     },
   },

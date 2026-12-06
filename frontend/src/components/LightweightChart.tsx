@@ -376,11 +376,11 @@ export default function LightweightChart({
         let mainSeries: ISeriesApi<"Candlestick"> | ISeriesApi<"Line"> | ISeriesApi<"Area">;
         if (chartType === "candlestick") {
           mainSeries = chart.addCandlestickSeries({
-            upColor: isLight ? "#008F5D" : "#B9F54A",
+            upColor: isLight ? "#2F7BF5" : "#7CC4FF",
             downColor: "#e0526c",
-            borderUpColor: isLight ? "#008F5D" : "#B9F54A",
+            borderUpColor: isLight ? "#2F7BF5" : "#7CC4FF",
             borderDownColor: "#e0526c",
-            wickUpColor: isLight ? "#008F5D" : "#B9F54A",
+            wickUpColor: isLight ? "#2F7BF5" : "#7CC4FF",
             wickDownColor: "#e0526c",
           });
           const chartData: CandlestickData[] = data.map((c, i) => ({

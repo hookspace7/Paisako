@@ -2,11 +2,12 @@ import { useMemo, useEffect, useState } from "react";
 import { usePriceStream } from "../hooks/usePriceStream";
 import { getCryptoTickers } from "../api/market";
 import { pickLtpForSymbol } from "../utils/chartSymbols";
+import { formatPct } from "../utils/format";
 
 const DELTA_TICKERS = [
-  { symbol: "DELTA:BTCUSD", label: "BTCUSD", wsKey: "DELTA:BTCUSD" },
-  { symbol: "DELTA:ETHUSD", label: "ETHUSD", wsKey: "DELTA:ETHUSD" },
-  { symbol: "DELTA:XAUTUSD", label: "Gold", wsKey: "DELTA:XAUTUSD" },
+  { symbol: "DELTA:BTCUSD", label: "BTC" },
+  { symbol: "DELTA:ETHUSD", label: "ETH" },
+  { symbol: "DELTA:XAUTUSD", label: "Gold" },
 ] as const;
 
 interface QuoteInfo {
@@ -15,65 +16,44 @@ interface QuoteInfo {
 }
 
 export default function IndexTicker() {
-  const tickerItems = DELTA_TICKERS;
-  const wsSymbols = useMemo(() => tickerItems.map((t) => t.symbol), [tickerItems]);
+  const wsSymbols = useMemo(() => DELTA_TICKERS.map((t) => t.symbol), []);
   const prices = usePriceStream(wsSymbols);
   const [quotes, setQuotes] = useState<Record<string, QuoteInfo>>({});
 
   useEffect(() => {
     let cancelled = false;
-    const load = async () => {
-      try {
-        const allSymbols = tickerItems.map((t) => t.symbol);
-        const data = await getCryptoTickers(allSymbols);
+    getCryptoTickers(wsSymbols)
+      .then((data) => {
         if (cancelled) return;
         const next: Record<string, QuoteInfo> = {};
-        for (const idx of tickerItems) {
-          const q = data[idx.symbol];
-          if (q?.last_price != null) {
-            next[idx.symbol] = {
-              ltp: q.last_price,
-              prevClose: q.ohlc?.close ?? q.last_price,
-            };
-          }
+        for (const item of DELTA_TICKERS) {
+          const q = data[item.symbol];
+          if (q?.last_price != null) next[item.symbol] = { ltp: q.last_price, prevClose: q.ohlc?.close ?? q.last_price };
         }
         setQuotes(next);
-      } catch { /* skip */ }
-    };
-    load();
+      })
+      .catch(() => {});
     return () => { cancelled = true; };
-  }, [tickerItems]);
+  }, [wsSymbols]);
 
   return (
-    <div className="flex items-center gap-5 overflow-x-auto scrollbar-none py-1">
-      {tickerItems.map((idx) => {
-          const liveLtp = pickLtpForSymbol(prices, idx.symbol);
-          const quote = quotes[idx.symbol];
-          const ltp = liveLtp ?? quote?.ltp;
-          const prevClose = quote?.prevClose ?? 0;
-          const change = ltp && prevClose ? ltp - prevClose : 0;
-          const changePct = prevClose ? (change / prevClose) * 100 : 0;
-          const isUp = change >= 0;
-
-          return (
-            <div key={idx.symbol} className="flex items-center gap-2.5 shrink-0">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{idx.label}</span>
-              <span className="text-sm font-bold tabular-nums text-slate-100">
-                {ltp ? ltp.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
-              </span>
-              {ltp && prevClose > 0 && (
-                <span className={`text-[11px] font-bold tabular-nums ${isUp ? "text-emerald-400" : "text-red-400"}`}>
-                  {isUp ? "+" : ""}{change.toFixed(2)} ({isUp ? "+" : ""}{changePct.toFixed(2)}%)
-                  {isUp ? (
-                    <svg className="w-3 h-3 inline ml-0.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 15l7-7 7 7" /></svg>
-                  ) : (
-                    <svg className="w-3 h-3 inline ml-0.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" /></svg>
-                  )}
-                </span>
-              )}
-              <span className="text-slate-700">|</span>
-            </div>
-          );
+    <div className="flex items-center gap-5 overflow-x-auto text-xs tabular-nums">
+      {DELTA_TICKERS.map((item) => {
+        const quote = quotes[item.symbol];
+        const ltp = pickLtpForSymbol(prices, item.symbol) ?? quote?.ltp;
+        const prevClose = quote?.prevClose ?? 0;
+        const changePct = ltp && prevClose ? ((ltp - prevClose) / prevClose) * 100 : null;
+        return (
+          <span key={item.symbol} className="flex shrink-0 items-center gap-1.5">
+            <span className="font-medium text-ink-subtle">{item.label}</span>
+            <span className="font-semibold text-ink">
+              {ltp ? ltp.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
+            </span>
+            {changePct !== null && (
+              <span className={changePct >= 0 ? "text-profit" : "text-loss"}>{formatPct(changePct)}</span>
+            )}
+          </span>
+        );
       })}
     </div>
   );

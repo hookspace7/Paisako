@@ -21,12 +21,12 @@ function OutcomeChart({ points }: { points: { time: string; value: number }[] })
     if (!chartElement.current || !points.length) return
     const chart = createChart(chartElement.current, {
       autoSize: true, height: 240,
-      layout: { background: { type: ColorType.Solid, color: '#fff' }, textColor: '#52655b', fontFamily: 'Outfit, sans-serif' },
+      layout: { background: { type: ColorType.Solid, color: '#fff' }, textColor: '#52655b', fontFamily: 'Inter Variable, Inter, sans-serif' },
       grid: { vertLines: { visible: false }, horzLines: { color: '#e9efeb' } },
       rightPriceScale: { borderColor: '#d9e3dd' }, timeScale: { borderColor: '#d9e3dd' },
     })
     chart.addHistogramSeries({ priceFormat: { type: 'price', precision: 4, minMove: .0001 } })
-      .setData(points.map(point => ({ ...point, color: point.value < 0 ? '#bd3450' : '#008f5d' })))
+      .setData(points.map(point => ({ ...point, color: point.value < 0 ? '#bd3450' : '#2F7BF5' })))
     chart.timeScale().fitContent()
     return () => chart.remove()
   }, [points])

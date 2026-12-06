@@ -1,23 +1,31 @@
-import { Outlet, Link, useLocation } from "react-router-dom";
+import { Suspense, type ReactNode } from "react";
+import { Outlet, Link, NavLink, useLocation } from "react-router-dom";
+import { ArrowRight, BadgeCheck, LogIn, LogOut, PlugZap, Trophy } from "lucide-react";
 import { logout } from "../api/auth";
 import IndexTicker from "./IndexTicker";
+import BrandLogo from "./BrandLogo";
+import { Avatar, Badge, Skeleton } from "./ui";
 import { useAuth } from "../hooks/useAuth";
-import { homeForRole, isHostRole, navForRole } from "../roles";
-import { ArrowRight, Crown, Settings } from "lucide-react";
+import { activeNavItem, homeForRole, isHostRole, navForRole } from "../roles";
 import { FollowerNotificationBell } from "../hooks/useFollowerDesk";
 
-function isNavActive(pathname: string, to: string) {
-  if (to === "/discover") return pathname === "/discover" || pathname.startsWith("/trader/");
-  return pathname === to || pathname.startsWith(`${to}/`);
+function greeting() {
+  const hour = new Date().getHours();
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
 
 export default function Layout() {
   const location = useLocation();
   const { user, isAuthenticated } = useAuth();
   const role = user?.role;
-  const navItems = navForRole(role, isAuthenticated, user?.trading_mode);
   const host = isHostRole(role);
+  const copyMode = isAuthenticated && !host && user?.trading_mode === "COPY";
+  const brokerLinked = Boolean(user?.broker_linked || user?.broker);
+  const navItems = navForRole(role, isAuthenticated, user?.trading_mode);
+  const active = activeNavItem(navItems, location.pathname);
   const terminal = host && location.pathname === "/markets";
+  const firstName = user?.user_name?.split(/[\s@._]/)[0];
+  const title = active?.to === "/dashboard" && copyMode && firstName ? `${greeting()}, ${firstName}` : active?.label ?? "PaisaKo";
 
   const handleLogout = async () => {
     await logout();
@@ -25,109 +33,153 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F8F5] text-slate-800">
-      <div className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5">
-          <Link to={isAuthenticated ? homeForRole(role) : "/discover"} className="flex shrink-0 items-center gap-2 md:w-[192px]">
-            <img className="paisako-app-wordmark" src="/brand/paisako-wordmark.webp" alt="PaisaKo" width="760" height="201" />
-          </Link>
+    <div className={`min-h-screen ${terminal ? "bg-[var(--brand-charcoal)]" : ""} text-ink`}>
+      <div className="flex gap-6 p-0 lg:p-5">
+        {!terminal && (
+          <aside className="sticky top-5 z-30 hidden h-[calc(100vh-40px)] w-60 shrink-0 flex-col overflow-y-auto rounded-[28px] border border-white bg-white/85 p-4 shadow-card ring-1 ring-line/50 backdrop-blur-xl lg:flex">
+            <Link to={isAuthenticated ? homeForRole(role) : "/discover"} className="mb-5 ml-1">
+              <BrandLogo />
+            </Link>
 
-          {isAuthenticated ? (
-            <div className="min-w-0 flex-1 overflow-hidden rounded-xl bg-slate-950 px-3 py-1.5">
-              <IndexTicker />
-            </div>
-          ) : (
-            <p className="hidden min-w-0 flex-1 text-sm font-medium text-slate-500 md:block">
-              Browse hosts first. Sign in as a subscriber or host when you are ready.
-            </p>
-          )}
-
-          <div className="flex shrink-0 items-center gap-2">
-            {isAuthenticated && !host && user?.trading_mode === "COPY" && <FollowerNotificationBell />}
             {isAuthenticated ? (
-              <>
-                <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium capitalize text-slate-600 md:inline">
-                  {role || "subscriber"}
-                </span>
-                <span className={`hidden rounded-full px-2.5 py-1 text-[11px] font-medium md:inline ${user?.broker_linked || user?.broker ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
-                  {user?.broker_linked || user?.broker ? `${user?.broker || "broker"} connected` : "broker not linked"}
-                </span>
-                <span className="hidden max-w-[140px] truncate text-xs font-medium text-slate-500 md:inline">
-                  {user?.user_name}
-                </span>
-                <button
-                  onClick={handleLogout}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:border-slate-300 hover:text-[#102033]"
-                  type="button"
-                >
-                  Sign out
-                </button>
-              </>
+              <div className="relative overflow-hidden rounded-[22px] bg-hero p-4 text-center">
+                <span className="pointer-events-none absolute -right-6 -top-8 h-24 w-24 rounded-full bg-white/50 blur-2xl" aria-hidden />
+                <Avatar name={user?.user_name || "PaisaKo user"} size="lg" className="mx-auto ring-4 ring-white" />
+                <p className="mt-2 truncate text-sm font-semibold text-ink">{user?.user_name}</p>
+                <p className="mt-0.5 text-xs capitalize text-ink-muted">{host ? "Host" : "Subscriber"}</p>
+                <p className={`mt-2 inline-flex items-center gap-1 text-xs font-medium ${brokerLinked ? "text-brand" : "text-warn"}`}>
+                  {brokerLinked ? <BadgeCheck size={13} /> : <PlugZap size={13} />}
+                  {brokerLinked ? `${user?.broker || "Broker"} connected` : "Broker not linked"}
+                </p>
+              </div>
             ) : (
-              <Link
-                to="/dashboard"
-                className="rounded-xl bg-[#00734b] px-4 py-2 text-xs font-medium text-white hover:bg-[#0b4732]"
-              >
-                Sign in
-              </Link>
+              <div className="rounded-[22px] bg-hero p-4">
+                <p className="text-sm font-semibold text-ink">Browse first</p>
+                <p className="mt-1 text-xs leading-5 text-ink-muted">Explore traders and practise with paper copies before you sign in.</p>
+              </div>
             )}
-          </div>
-        </div>
-      </div>
 
-      <div className="flex">
-        <aside className={`sticky top-[53px] z-30 hidden h-[calc(100vh-53px)] w-[220px] shrink-0 flex-col border-r border-slate-200 bg-white px-3 py-4 ${terminal ? "" : "md:flex"}`}>
-          <p className="px-3 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
-            {isAuthenticated && !host && user?.trading_mode !== "COPY" ? `${user?.trading_mode === "MANUAL" ? "Manual" : "Automated"} trading` : host ? "Host desk" : isAuthenticated ? "Subscriber desk" : "Journey"}
-          </p>
-          <nav className="mt-2 space-y-1">
-            {navItems.map((item) => {
-              const active = isNavActive(location.pathname, item.to);
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                    active ? "bg-[#00734b]/10 text-[#00734b]" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-                  }`}
-                >
-                  {item.icon}
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-          {(!isAuthenticated || host || user?.trading_mode === "COPY") && <div className="mt-auto rounded-lg bg-[#eaf3e9] p-4">
-            {host && <Crown size={25} className="mb-3 text-[#00734b]" />}
-            <p className="text-base font-bold leading-tight text-[#102033]">{host ? "Grow your trading brand" : "Paper first"}</p>
-            <p className="mt-2 text-xs leading-5 text-slate-500">{host ? "Share your track record and build a following around your trading." : "Follow, simulate, then connect execution."}</p>
-            {host && <Link to="/dashboard#host-records" className="mt-3 flex items-center justify-between rounded-lg bg-[#00734b] p-2.5 text-xs font-semibold text-white">Your trading record<ArrowRight size={15} /></Link>}
-          </div>}
-          {isAuthenticated && <Link to="/broker-accounts" className="mt-6 flex items-center gap-3 px-3 py-2 text-sm text-slate-500"><Settings size={18} />Broker settings</Link>}
-        </aside>
+            <nav className="mt-5 space-y-1" aria-label="Main">
+              {navItems.map((item) => {
+                const isActive = item === active;
+                const Icon = item.icon;
+                return (
+                  <Link key={item.to} to={item.to} aria-current={isActive ? "page" : undefined}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                      isActive ? "bg-brand text-white shadow-brand" : "text-ink-muted hover:bg-canvas hover:text-ink"
+                    }`}>
+                    <Icon size={17} strokeWidth={1.8} />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="mt-auto pt-6">
+              {!isAuthenticated ? (
+                <SidebarCta to="/dashboard" eyebrow="Ready to start?" label="Sign in" icon={<LogIn size={15} />} />
+              ) : host ? (
+                <SidebarCta to="/dashboard#host-records" eyebrow="Grow your following" label="Your trading record" icon={<Trophy size={15} />} />
+              ) : !brokerLinked ? (
+                <SidebarCta to="/account#account-brokers" eyebrow="Ready for real trades?" label="Connect Delta" icon={<PlugZap size={15} />} />
+              ) : (
+                <SidebarCta to="/discover" eyebrow="Find your next trader" label="Explore traders" icon={<ArrowRight size={15} />} />
+              )}
+            </div>
+          </aside>
+        )}
 
         <div className="min-w-0 flex-1">
-          <nav className={`flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-2 py-2 ${terminal ? "" : "md:hidden"}`}>
+          <div className={`sticky top-0 z-40 flex items-center justify-between gap-3 border-b px-4 py-3 lg:hidden ${terminal ? "hidden" : "border-line/70 bg-panel/95 backdrop-blur"}`}>
+            <Link to={isAuthenticated ? homeForRole(role) : "/discover"}><BrandLogo size="sm" /></Link>
+            {copyMode && <FollowerNotificationBell />}
+          </div>
+
+          <nav aria-label="Main" className={`flex gap-1.5 overflow-x-auto px-4 py-2 ${terminal ? "border-b border-white/10" : "border-b border-line/70 bg-panel lg:hidden"}`}>
+            {terminal && <Link to="/dashboard" className="mr-2 shrink-0 self-center"><BrandLogo size="sm" tone="light" /></Link>}
             {navItems.map((item) => {
-              const active = isNavActive(location.pathname, item.to);
+              const isActive = item === active;
               return (
-                <Link
-                  key={item.to}
-                  to={item.to}
+                <Link key={item.to} to={item.to} aria-current={isActive ? "page" : undefined}
                   className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium ${
-                    active ? "bg-[#00734b] text-white" : "bg-slate-100 text-slate-600"
-                  }`}
-                >
+                    isActive ? "bg-brand text-white" : terminal ? "text-white/70 hover:bg-white/10" : "bg-canvas text-ink-muted"
+                  }`}>
                   {item.label}
                 </Link>
               );
             })}
           </nav>
-          <main className={terminal ? "paisako-terminal-main p-2 sm:p-3" : "p-4 md:p-6"}>
-            <Outlet />
+
+          {!terminal && (
+            <header className="px-4 pt-5 lg:px-0 lg:pt-1">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <h1 className="text-2xl font-semibold tracking-tight text-ink lg:text-[28px]">{title}</h1>
+                {isAuthenticated && (
+                  <div className="hidden min-w-0 flex-1 xl:block"><IndexTicker /></div>
+                )}
+                <div className="ml-auto flex items-center gap-2">
+                  {isAuthenticated && !brokerLinked && <span className="hidden sm:inline"><Badge tone="warn" dot>Broker not linked</Badge></span>}
+                  {copyMode && <span className="hidden lg:inline"><FollowerNotificationBell /></span>}
+                  {isAuthenticated ? (
+                    <>
+                      <Avatar name={user?.user_name || "PaisaKo user"} size="sm" className="lg:hidden" />
+                      <button type="button" onClick={handleLogout} aria-label="Sign out" title="Sign out"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-panel hover:text-ink">
+                        <LogOut size={17} />
+                      </button>
+                    </>
+                  ) : (
+                    <Link to="/dashboard" className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white shadow-brand hover:bg-brand-strong">
+                      Sign in
+                    </Link>
+                  )}
+                </div>
+              </div>
+              {active?.tabs && (
+                <nav aria-label={`${active.label} sections`} className="mt-4 flex gap-1 border-b border-line">
+                  {active.tabs.map((tab) => (
+                    <NavLink key={tab.to} to={tab.to} end
+                      className={({ isActive }) => `-mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${
+                        isActive ? "border-brand text-ink" : "border-transparent text-ink-muted hover:text-ink"
+                      }`}>
+                      {tab.label}
+                    </NavLink>
+                  ))}
+                </nav>
+              )}
+            </header>
+          )}
+
+          <main className={terminal ? "paisako-terminal-main p-2 sm:p-3" : "px-4 py-5 lg:px-0 lg:pb-0"}>
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
           </main>
         </div>
       </div>
     </div>
+  );
+}
+
+function PageSkeleton() {
+  return (
+    <div className="space-y-4" aria-busy="true">
+      <Skeleton className="h-28 w-full rounded-2xl" />
+      <div className="grid gap-4 md:grid-cols-3">
+        <Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-40 rounded-2xl" />
+      </div>
+    </div>
+  );
+}
+
+function SidebarCta({ to, eyebrow, label, icon }: { to: string; eyebrow: string; label: string; icon: ReactNode }) {
+  return (
+    <Link to={to} className="flex items-center justify-between rounded-[20px] border border-white bg-tint-amber p-3 shadow-card ring-1 ring-line/50 transition hover:-translate-y-0.5 hover:shadow-lift">
+      <span className="min-w-0">
+        <span className="block text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">{eyebrow}</span>
+        <span className="block truncate text-sm font-semibold text-ink">{label}</span>
+      </span>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FCD86B] to-[#E9A93A] text-white shadow-sm">{icon}</span>
+    </Link>
   );
 }

@@ -8,7 +8,7 @@ from app.auth.dependencies import get_broker, get_current_user
 from app.auth.session import get_session_payload, set_app_session
 from app.broker import BrokerClient
 from app.services.broker_account_service import build_account_overview
-from app.services.user_service import account_settings, disconnect_broker, update_account_preferences, update_account_profile
+from app.services.user_service import account_settings, complete_onboarding, disconnect_broker, update_account_preferences, update_account_profile
 
 router = APIRouter()
 
@@ -42,6 +42,12 @@ def save_profile(body: ProfileSettings, user=Depends(get_current_user)):
             country=body.country, timezone_name=body.timezone)}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/onboarding/complete")
+def finish_onboarding(user=Depends(get_current_user)):
+    complete_onboarding(user["app_user_id"])
+    return {"onboarding_complete": True}
 
 
 @router.put("/settings/preferences")

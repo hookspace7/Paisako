@@ -7,7 +7,7 @@ import { useAuth } from '../hooks/useAuth'
 import './HostDashboard.css'
 
 const money = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(value)
-const colors = ['#2165ff', '#08b879', '#8055ee', '#ff9a24', '#f4526c', '#96abc9']
+const colors = ['#2F7BF5', '#08b879', '#8055ee', '#ff9a24', '#f4526c', '#96abc9']
 const periods = ['7D', '30D', '90D', '1Y', 'All'] as const
 type Period = typeof periods[number]
 
@@ -22,7 +22,7 @@ function PnlChart({ points }: { points: { date: string; pnl: number }[] }) {
       rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false }, handleScroll: false, handleScale: false,
     })
     let value = 0
-    chart.addAreaSeries({ lineColor: '#2165ff', topColor: '#2165ff40', bottomColor: '#2165ff03', lineWidth: 2, priceLineVisible: false }).setData(points.map(point => ({ time: point.date, value: value += point.pnl })))
+    chart.addAreaSeries({ lineColor: '#2F7BF5', topColor: '#2165ff40', bottomColor: '#2165ff03', lineWidth: 2, priceLineVisible: false }).setData(points.map(point => ({ time: point.date, value: value += point.pnl })))
     chart.timeScale().fitContent()
     const observer = new ResizeObserver(() => { if (container.current) chart.applyOptions({ width: container.current.clientWidth }) })
     observer.observe(container.current)
@@ -136,7 +136,7 @@ export default function HostTradingWorkspace() {
     {error && <div className="host-notice error" role="alert">{error}<button onClick={() => void load()}>Retry</button></div>}
     {message && <div className="host-notice" role="status">{message}<button onClick={() => setMessage('')}>Dismiss</button></div>}
     <section className="host-checklist" aria-label="Host profile completion">
-      <div className="host-progress" style={{ background: `conic-gradient(#145cff ${progress}%, #e9eef7 0)` }}><span>{progress}%</span></div>
+      <div className="host-progress" style={{ background: `conic-gradient(#2F7BF5 ${progress}%, #e9eef7 0)` }}><span>{progress}%</span></div>
       <div className="host-checklist-title"><h2>{progress === 100 ? 'Your host profile is ready' : 'Complete your host profile'}</h2><p>Build your track record and start attracting followers.</p></div>
       <div className="host-steps">{steps.map((step, index) => <a href={step.to} key={step.title} onClick={() => { if (index === 3) setDetails('followers') }}><span className={step.done ? 'done' : ''}>{step.done ? <Check size={15} /> : index + 1}</span><div><strong>{step.title}</strong><small>{step.detail}</small></div></a>)}</div>
       <Link to={profile} className="host-button">{overview?.host.username ? 'View profile' : 'View account'}<ArrowRight size={16} /></Link>

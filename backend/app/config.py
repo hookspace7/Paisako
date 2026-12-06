@@ -32,6 +32,7 @@ class Settings:
     DELTA_API_KEY: str = os.getenv("DELTA_API_KEY", "")
     DELTA_API_SECRET: str = os.getenv("DELTA_API_SECRET", "")
     DELTA_BASE_URL: str = os.getenv("DELTA_BASE_URL", "https://api.india.delta.exchange")
+    DELTA_WHITELIST_IPS: str = os.getenv("DELTA_WHITELIST_IPS", "")
 
     # OpenAI
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
@@ -44,9 +45,15 @@ class Settings:
         "postgresql://tradehook:tradehook@127.0.0.1:55432/tradehook",
     )
 
+    # Admin console. The account is created on startup only when ADMIN_PASSWORD is set.
+    ADMIN_USERNAME: str = os.getenv("ADMIN_USERNAME", "admin").strip().lower()
+    ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "")
+
     # Session
     SESSION_COOKIE_NAME: str = "tradehook_session"
     SESSION_MAX_AGE: int = 3600 * 8  # 8 hours
+    ADMIN_COOKIE_NAME: str = "paisako_admin"
+    ADMIN_SESSION_MAX_AGE: int = 3600 * 4
     # HTTPS frontends may call an API on another site (e.g. Vercel -> Railway).
     SESSION_COOKIE_SECURE: bool = os.getenv(
         "SESSION_COOKIE_SECURE", str(FRONTEND_URL.startswith("https://"))

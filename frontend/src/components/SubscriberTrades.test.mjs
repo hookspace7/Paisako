@@ -15,7 +15,7 @@ const result = await build({
       import SubscriberTrades from './SubscriberTrades'
       export { saveCopyRule, copyInProgress, copyStatusLabel } from '../api/follower'
       export { requests } from '../api/client'
-      export { navForRole } from '../roles'
+      export { navForRole, navDestinations } from '../roles'
       export const renderTrades = events => renderToStaticMarkup(
         <StaticRouter location="/trades"><SubscriberTrades events={events} loading={false} accountError="" connected={false} /></StaticRouter>
       )
@@ -41,7 +41,7 @@ const result = await build({
 })
 const module = { exports: {} }
 runInNewContext(result.outputFiles[0].text, { module, exports: module.exports, require: createRequire(import.meta.url) })
-const { renderTrades, saveCopyRule, requests, copyInProgress, copyStatusLabel, navForRole } = module.exports
+const { renderTrades, saveCopyRule, requests, copyInProgress, copyStatusLabel, navForRole, navDestinations } = module.exports
 const event = (overrides = {}) => ({
   id: 'copy-1', host_user_id: 'host-1', host_name: 'Test trader', copy_symbol: 'BTCUSD',
   transaction_type: 'BUY', requested_quantity: 7, filled_quantity: 0, limit_price: 60000,
@@ -106,7 +106,7 @@ test('manual approval signals remain actionable', () => {
 
 
 test('host discovery and account performance are available outside Copy Trading', () => {
-  const destinations = mode => navForRole('subscriber', true, mode).map(item => item.to)
+  const destinations = mode => navDestinations(navForRole('subscriber', true, mode))
   assert.ok(destinations().includes('/discover'))
   assert.ok(destinations().includes('/performance'))
   assert.ok(destinations('MANUAL').includes('/trades'))

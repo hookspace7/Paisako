@@ -77,13 +77,44 @@ def _username_from_email(email: str) -> str:
     return f"{base}-{secrets.token_hex(3)}"
 
 
-def create_user(*, email: str, password: str, full_name: str, role: str) -> dict[str, Any]:
+TRADING_EXPERIENCE = {
+    "BEGINNER": "Less than 1 year",
+    "INTERMEDIATE": "1 to 3 years",
+    "EXPERIENCED": "More than 3 years",
+}
+
+
+def _normalize_mobile(value: str | None) -> str | None:
+    raw = (value or "").strip()
+    if not raw:
+        return None
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if not 8 <= len(digits) <= 15:
+        raise ValueError("Enter a valid mobile number.")
+    return f"+{digits}" if raw.startswith("+") else digits
+
+
+def create_user(
+    *,
+    email: str,
+    password: str,
+    full_name: str,
+    role: str,
+    mobile_number: str | None = None,
+    country: str | None = None,
+    trading_experience: str | None = None,
+) -> dict[str, Any]:
     role = normalize_role(role)
     email = email.strip().lower()
     if not email or "@" not in email:
         raise ValueError("Enter a valid email address.")
     if len(password) < 8:
         raise ValueError("Password must be at least 8 characters.")
+    mobile = _normalize_mobile(mobile_number)
+    experience = (trading_experience or "").strip().upper() or None
+    if experience and experience not in TRADING_EXPERIENCE:
+        raise ValueError("Choose your trading experience.")
+    country_code = (country or "IN").strip().upper()[:2] or "IN"
     name = full_name.strip() or email.split("@")[0]
     user_id = str(uuid4())
     username = _username_from_email(email)
@@ -92,19 +123,21 @@ def create_user(*, email: str, password: str, full_name: str, role: str) -> dict
             existing = conn.execute("SELECT id FROM app_users WHERE email = ?", (email,)).fetchone()
             if existing:
                 raise ValueError("An account with this email already exists.")
+            if mobile and conn.execute("SELECT id FROM app_users WHERE mobile_number = ?", (mobile,)).fetchone():
+                raise ValueError("An account with this mobile number already exists.")
             conn.execute(
                 """
-                INSERT INTO app_users (id, email, password_hash, interest, role, full_name, trading_mode)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO app_users (id, email, mobile_number, password_hash, interest, role, full_name, trading_mode, trading_experience)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (user_id, email, hash_password(password), "BECOME_A_HOST" if role == "host" else "FOLLOW_TRADERS", role, name, "MANUAL" if role == "host" else "AUTOMATED"),
+                (user_id, email, mobile, hash_password(password), "BECOME_A_HOST" if role == "host" else "FOLLOW_TRADERS", role, name, "MANUAL" if role == "host" else "AUTOMATED", experience),
             )
             conn.execute(
                 """
                 INSERT INTO user_profiles (user_id, full_name, username, display_name, country, timezone)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (user_id, name, username, name, "IN", "Asia/Kolkata"),
+                (user_id, name, username, name, country_code, "Asia/Kolkata"),
             )
             if role == "host":
                 profile_id = str(uuid4())
@@ -121,7 +154,7 @@ def create_user(*, email: str, password: str, full_name: str, role: str) -> dict
                         username,
                         name,
                         "Live host account.",
-                        "Live",
+                        TRADING_EXPERIENCE.get(experience or "", "Live"),
                         "Copy trading host",
                         '["CRYPTO","FUTURES"]',
                         "MEDIUM",
@@ -155,8 +188,15 @@ def create_user(*, email: str, password: str, full_name: str, role: str) -> dict
                 )
             conn.commit()
         except IntegrityError as exc:
-            raise ValueError("An account with this email already exists.") from exc
+            raise ValueError("An account with this email or mobile number already exists.") from exc
     return get_user_by_id(user_id)
+
+
+def complete_onboarding(user_id: str) -> None:
+    with get_db() as conn:
+        conn.execute("""UPDATE app_users SET onboarding_completed_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND onboarding_completed_at IS NULL""", (user_id,))
+        conn.commit()
 
 
 def authenticate_user(*, email: str, password: str) -> dict[str, Any]:
@@ -181,7 +221,7 @@ def get_user_by_id(user_id: str) -> dict[str, Any] | None:
         row = conn.execute(
             """
             SELECT u.id, u.email, u.role, u.trading_mode, COALESCE(p.display_name, u.full_name, u.email) AS display_name,
-                   p.username,
+                   p.username, u.onboarding_completed_at, u.approval_status,
                    (
                      SELECT lb.broker FROM linked_brokers lb
                      WHERE lb.user_id = u.id AND lb.status = 'CONNECTED'
@@ -206,6 +246,8 @@ def get_user_by_id(user_id: str) -> dict[str, Any] | None:
         "trading_mode": row["trading_mode"],
         "broker": _BROKER_ALIAS.get(str(linked or ""), None),
         "broker_linked": bool(linked),
+        "onboarding_complete": bool(row["onboarding_completed_at"] or linked),
+        "approval_status": row["approval_status"],
     }
 
 

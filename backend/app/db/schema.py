@@ -593,4 +593,29 @@ MIGRATIONS: dict[int, str] = {
     19: """
     ALTER TABLE follow_relationships ADD COLUMN IF NOT EXISTS match_host_quantity BOOLEAN NOT NULL DEFAULT FALSE;
     """,
+
+    20: """
+    ALTER TABLE app_users ADD COLUMN IF NOT EXISTS trading_experience TEXT;
+    ALTER TABLE app_users ADD COLUMN IF NOT EXISTS onboarding_completed_at TIMESTAMPTZ;
+    -- Only accounts created after this migration go through broker onboarding.
+    UPDATE app_users SET onboarding_completed_at = CURRENT_TIMESTAMP WHERE onboarding_completed_at IS NULL;
+    """,
+
+    21: """
+    -- Existing accounts stay approved; new signups wait for an admin.
+    ALTER TABLE app_users ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'APPROVED'
+        CHECK (approval_status IN ('PENDING', 'APPROVED', 'REJECTED'));
+    ALTER TABLE app_users ALTER COLUMN approval_status SET DEFAULT 'PENDING';
+    ALTER TABLE app_users ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+    ALTER TABLE app_users ADD COLUMN IF NOT EXISTS reviewed_by TEXT;
+    ALTER TABLE app_users ADD COLUMN IF NOT EXISTS review_note TEXT;
+    CREATE INDEX IF NOT EXISTS idx_app_users_approval ON app_users(approval_status, created_at DESC);
+    CREATE TABLE IF NOT EXISTS admin_users (
+        id            TEXT PRIMARY KEY,
+        username      TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        last_login_at TIMESTAMPTZ
+    );
+    """,
 }
